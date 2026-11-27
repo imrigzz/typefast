@@ -24,6 +24,12 @@
     "tests": 1
   },
   {
+    "username": "demon1",
+    "bestWpm": 45,
+    "accuracy": 90,
+    "tests": 24
+  },
+  {
     "username": "rigzin",
     "bestWpm": 41,
     "accuracy": 93,
@@ -33,6 +39,12 @@
     "username": "gurpreet",
     "bestWpm": 36,
     "accuracy": 88,
+    "tests": 1
+  },
+  {
+    "username": "achuk",
+    "bestWpm": 26,
+    "accuracy": 100,
     "tests": 1
   }
 ]

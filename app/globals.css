@@ -1,7 +1,10 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap");
-
 @import "tailwindcss";
+
+/* =================================
+   THEME
+================================= */
 
 @theme {
   --color-background: #323437;
@@ -12,90 +15,213 @@
   --color-border: #414347;
 }
 
+/* =================================
+   GLOBAL
+================================= */
+
 * {
   box-sizing: border-box;
 }
 
 html {
-  background: #323437;
+  width: 100%;
+  min-height: 100%;
+  background: var(--color-background);
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
+  width: 100%;
   min-height: 100vh;
-  background: #323437;
-  color: #d1d0c5;
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
   font-family: "Roboto Mono", monospace;
+  overflow-x: hidden;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
 }
 
 button {
   cursor: pointer;
-  transition: color 150ms ease;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
 }
 
 button:focus-visible {
-  outline: 1px solid #e2b714;
+  outline: 2px solid var(--color-accent);
   outline-offset: 4px;
 }
 
+/* =================================
+   MAIN APPLICATION LAYOUT
+================================= */
+
+main.min-h-dvh {
+  width: 100%;
+  min-height: 100dvh;
+  padding-inline: 0;
+}
+
+main.min-h-dvh > div {
+  width: 55%;
+  max-width: none;
+  min-width: 0;
+  min-height: 100dvh;
+  margin-inline: auto;
+}
+
+/* =================================
+   NAVIGATION
+================================= */
+
+header {
+  width: 100%;
+  min-height: clamp(65px, 6vw, 100px);
+  height: auto;
+  gap: 16px;
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+}
+
+header nav button {
+  font-size: clamp(12px, 0.85vw, 17px);
+}
+
+/* =================================
+   SETTINGS PANEL
+================================= */
+
+section.mb-10 {
+  margin-bottom: clamp(20px, 2.5vw, 42px);
+}
+
+.bg-panel {
+  background: var(--color-panel);
+}
+
+.bg-panel.px-5.py-3 {
+  padding:
+    clamp(12px, 1.2vw, 22px)
+    clamp(14px, 1.8vw, 32px);
+  border-radius: 8px;
+}
+
+.bg-panel .flex.items-center.gap-3,
+.bg-panel .flex.items-center.gap-5 {
+  gap: clamp(8px, 1vw, 20px);
+}
+
+.bg-panel button {
+  font-size: clamp(11px, 0.8vw, 16px);
+}
+
 .setting {
-  color: #646669;
+  color: var(--color-muted);
 }
 
 .setting:hover {
-  color: #d1d0c5;
+  color: var(--color-text);
 }
 
 .active-setting {
-  color: #e2b714;
+  color: var(--color-accent);
 }
 
+/* =================================
+   STATISTICS
+================================= */
+
 .stat-label {
-  color: #646669;
-  font-size: 12px;
-  margin-bottom: 7px;
+  color: var(--color-muted);
+  font-size: clamp(10px, 0.7vw, 15px);
+  margin-bottom: clamp(3px, 0.4vw, 7px);
 }
 
 .stat-number {
-  color: #e2b714;
-  font-size: 24px;
+  color: var(--color-accent);
+  font-size: clamp(18px, 1.4vw, 32px);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
+.toolbar-stat {
+  color: var(--color-accent);
+  font-size: clamp(14px, 1.1vw, 25px);
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar-stat + .stat-label {
+  margin-top: 3px;
+}
+
+/* =================================
+   TYPING AREA
+================================= */
+
 .typing-container {
   width: 100%;
-  max-width: 760px;
+  max-width: none;
+  min-width: 0;
   margin-inline: auto;
-  min-height: 180px;
-  padding: 12px 0;
-  overflow: hidden;
+
+  min-height: 0;
+  padding-block: clamp(12px, 2vh, 30px);
+
+  overflow: visible;
   cursor: text;
-}
-.typing-viewport {
-  width: 100%;
-  height: 97px;
-  overflow: hidden;
   position: relative;
+}
+
+.typing-viewport {
+  position: relative;
+  width: 100%;
+
+  height: auto;
+  min-height: clamp(90px, 12vh, 190px);
+  max-height: clamp(150px, 25vh, 350px);
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
   scroll-behavior: auto;
+  box-sizing: border-box;
+  padding-bottom: 8px;
 }
 
 .typing-words {
-  font-size: 18px;
-  line-height: 32px;
+  width: 100%;
+
+  font-size: clamp(15px, 1.15vw, 30px);
+  line-height: clamp(29px, 2.1vw, 50px);
   letter-spacing: 0.015em;
+
   overflow-wrap: anywhere;
   word-break: normal;
   user-select: none;
+
+  padding-bottom: 4px;
 }
 
-
 .word-untyped {
-  color: #646669;
+  color: var(--color-muted);
 }
 
 .word-correct {
-  color: #d1d0c5;
+  color: var(--color-text);
 }
 
 .word-error {
@@ -112,24 +238,34 @@ button:focus-visible {
   content: "";
   position: absolute;
   left: -2px;
-  top: 1px;
-  height: 1.35em;
+  top: 2px;
   width: 2px;
-  background: #e2b714;
-  animation: cursor 1s infinite;
+  height: 1.3em;
+  background: var(--color-accent);
+  border-radius: 2px;
 }
+
+.blinking-cursor::before {
+  animation: typing-blink 1s ease-in-out infinite;
+}
+
+/* Hidden typing input */
 
 .typing-capture {
   position: absolute;
   inset: 0;
   z-index: 2;
+
   width: 100%;
   height: 100%;
+
   resize: none;
   opacity: 0.001;
+
   background: transparent;
   color: transparent;
   caret-color: transparent;
+
   border: 0;
   outline: none;
   overflow: hidden;
@@ -137,53 +273,138 @@ button:focus-visible {
   font-size: 20px;
 }
 
+/* Typing hint */
+
 .start-hint {
   position: absolute;
-  bottom: 0;
+  bottom: 5px;
   right: 0;
-  color: #646669;
-  font-size: 11px;
+  color: var(--color-muted);
+  font-size: clamp(10px, 0.7vw, 14px);
   pointer-events: none;
 }
 
+/* Persistent JavaScript-positioned cursor */
+
+.typing-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 2px;
+  height: 1em;
+
+  background: var(--color-accent);
+
+  pointer-events: none;
+  z-index: 5;
+
+  transition: transform 75ms linear;
+  will-change: transform;
+}
+
+/* =================================
+   RESULTS
+================================= */
+
 .results {
-  padding: 30px 5px;
+  width: 100%;
+  padding: clamp(20px, 3vw, 45px) 5px;
   animation: appear 300ms ease;
 }
 
 .restart-main {
-  border: 1px solid #646669;
+  border: 1px solid var(--color-muted);
   border-radius: 6px;
-  padding: 12px 20px;
-  color: #e2b714;
-  font-size: 13px;
+
+  padding:
+    clamp(10px, 1vw, 15px)
+    clamp(16px, 1.5vw, 26px);
+
+  color: var(--color-accent);
+  font-size: clamp(12px, 0.85vw, 16px);
 }
 
 .restart-main:hover {
-  border-color: #e2b714;
+  border-color: var(--color-accent);
   background: #3a3c3e;
 }
 
+/* =================================
+   KEYBOARD & PROGRESS
+================================= */
+
 kbd {
-  color: #e2b714;
-  background: #2c2e31;
-  border: 1px solid #414347;
+  color: var(--color-accent);
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 3px 6px;
-  font-size: 10px;
+  font-size: clamp(9px, 0.7vw, 13px);
 }
+
+.mt-7 {
+  margin-top: clamp(12px, 1.5vw, 25px);
+}
+
+.mt-12 {
+  margin-top: clamp(20px, 2.5vw, 42px);
+}
+
+.mt-12 span {
+  font-size: clamp(10px, 0.8vw, 14px);
+}
+
+/* =================================
+   PROFILE & LEADERBOARD
+================================= */
+
+.results .mt-10 {
+  margin-top: clamp(20px, 2.5vw, 38px);
+}
+
+.mt-24 {
+  margin-top: clamp(25px, 4vw, 65px);
+}
+
+table {
+  min-width: 520px;
+}
+
+th,
+td {
+  white-space: nowrap;
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+footer {
+  width: 100%;
+  padding-block: clamp(14px, 1.5vw, 26px);
+  font-size: clamp(10px, 0.75vw, 14px);
+}
+
+/* =================================
+   SELECTION
+================================= */
 
 ::selection {
-  background: #e2b714;
-  color: #323437;
+  background: var(--color-accent);
+  color: var(--color-background);
 }
 
-@keyframes cursor {
-  0%, 45% {
+/* =================================
+   ANIMATIONS
+================================= */
+
+@keyframes typing-blink {
+  0%, 100% {
     opacity: 1;
   }
 
-  50%, 100% {
+  50% {
     opacity: 0;
   }
 }
@@ -200,139 +421,184 @@ kbd {
   }
 }
 
-@media (max-width: 640px) {
-  .typing-container {
-    min-height: 180px;
+/* =================================
+   SMALL MOBILE
+   320px - 480px
+================================= */
+
+@media (max-width: 480px) {
+  main.min-h-dvh {
+    padding-inline: 12px;
   }
 
-  .typing-viewport {
-    height: 87px;
+  header {
+    min-height: 65px;
   }
 
-  .typing-words {
-    font-size: 16px;
-    line-height: 29px;
+  header > a > span:first-child {
+    font-size: 25px;
+  }
+
+  header nav {
+    gap: 12px;
+  }
+
+  .bg-panel.px-5.py-3 {
+    padding: 12px;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .bg-panel .flex.items-center {
+    gap: 9px;
+  }
+
+  .bg-panel button {
+    font-size: 11px;
   }
 
   .toolbar-stat {
     font-size: 14px;
   }
 
-  .flex.items-center.gap-5 {
-    gap: 14px;
+  .stat-label {
+    font-size: 9px;
+  }
+
+  .typing-container {
+    min-height: 0;
+    padding-block: 12px;
+  }
+
+  .typing-viewport {
+    min-height: 87px;
+    max-height: 180px;
+  }
+
+  .typing-words {
+    font-size: 15px;
+    line-height: 29px;
+  }
+
+  .start-hint {
+    font-size: 9px;
+  }
+
+  .mt-12 {
+    gap: 12px;
+  }
+
+  .mt-12 span {
+    font-size: 9px;
+  }
+
+  footer {
+    gap: 10px;
+  }
+
+  .results .grid {
+    gap: 22px;
+  }
+
+  table {
+    min-width: 480px;
+  }
+}
+
+/* =================================
+   LARGE MOBILE / TABLET
+   481px - 768px
+================================= */
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .bg-panel.px-5.py-3 {
+    gap: 18px;
+  }
+
+  .typing-words {
+    font-size: 17px;
+    line-height: 30px;
+  }
+}
+
+/* =================================
+   TABLET / SMALL LAPTOP
+   769px - 1024px
+================================= */
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .typing-words {
+    font-size: 18px;
+    line-height: 32px;
+  }
+}
+
+/* =================================
+   LARGE LAPTOP
+   1025px - 1440px
+================================= */
+
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .typing-words {
+    font-size: clamp(19px, 1.2vw, 23px);
+  }
+}
+
+/* =================================
+   FULL HD / 2K
+   1441px - 2560px
+================================= */
+
+@media (min-width: 1441px) {
+  .typing-words {
+    font-size: clamp(22px, 1.1vw, 28px);
+    line-height: clamp(40px, 2vw, 48px);
+  }
+}
+
+/* =================================
+   4K AND ULTRA-WIDE
+   2561px+
+================================= */
+
+@media (min-width: 2561px) {
+  main.min-h-dvh {
+    padding-inline: clamp(80px, 5vw, 180px);
   }
 
   .stat-number {
-    font-size: 20px;
+    font-size: 32px;
+  }
+
+  .toolbar-stat {
+    font-size: 25px;
   }
 }
 
-.toolbar-stat {
-  color: #e2b714;
-  font-size: 17px;
-  line-height: 1.2;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
+/* =================================
+   SHORT LAPTOP SCREENS
+================================= */
 
-.toolbar-stat + .stat-label {
-  margin-top: 2px;
-}
+@media (min-width: 768px) and (max-height: 750px) {
+  header {
+    min-height: 65px;
+  }
 
-
-/* COMPACT LAPTOP LAYOUT */
-
-/* Settings panel */
-section.mb-10 {
-  margin-bottom: 22px;
-}
-
-.bg-panel.px-5.py-4 {
-  padding: 10px 16px;
-  border-radius: 6px;
-}
-
-.bg-panel .flex.items-center.gap-4 {
-  gap: 10px;
-}
-
-.bg-panel button {
-  font-size: 11px;
-}
-
-/* Statistics */
-section.mb-5 {
-  margin-bottom: 10px;
-}
-
-.stat-label {
-  font-size: 10px;
-  margin-bottom: 3px;
-}
-
-.stat-number {
-  font-size: 20px;
-}
-
-/* Keep typing screen unchanged */
-
-/* Progress bar */
-.mt-7 {
-  margin-top: 12px;
-}
-
-/* Keyboard shortcuts */
-.mt-12 {
-  margin-top: 20px;
-}
-
-.mt-12 span {
-  font-size: 10px;
-}
-
-/* Footer */
-.mt-24 {
-  margin-top: 35px;
-}
-
-footer {
-  padding-top: 14px !important;
-  padding-bottom: 14px !important;
-  font-size: 10px !important;
-}
-
-/* Results spacing */
-.results {
-  padding: 20px 5px;
-}
-
-.results .mt-10 {
-  margin-top: 22px;
-}
-
-/* Smaller laptop screens */
-@media (min-width: 768px) and (max-height: 850px) {
   section.mb-10 {
     margin-bottom: 16px;
   }
 
+  .typing-container {
+    min-height: 0;
+  }
+
+  .typing-viewport {
+    min-height: 90px;
+    max-height: 180px;
+  }
+
   .mt-12 {
-    margin-top: 14px;
-  }
-
-  .mt-24 {
-    margin-top: 24px;
-  }
-}
-
-/* Mobile adjustments */
-@media (max-width: 640px) {
-  .bg-panel.px-5.py-4 {
-    padding: 12px;
-  }
-
-  .stat-number {
-    font-size: 18px;
+    margin-top: 18px;
   }
 
   .mt-24 {
@@ -340,34 +606,42 @@ footer {
   }
 }
 
-/* BLINKING TYPING CURSOR */
+/* =================================
+   ACCESSIBILITY
+================================= */
 
-.word-cursor {
-  position: relative;
-}
-
-.word-cursor::before {
-  content: "";
-  position: absolute;
-  left: -2px;
-  top: 2px;
-  width: 2px;
-  height: 1.3em;
-  background: #e2b714;
-  border-radius: 2px;
-}
-
-/* Blink while idle */
-.blinking-cursor::before {
-  animation: typing-blink 1s ease-in-out infinite;
-}
-
-@keyframes typing-blink {
-  0%, 100% {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .typing-cursor {
+    transition: none;
   }
 
-  50% {
-    opacity: 0;
+  .blinking-cursor::before {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* =================================
+   RESPONSIVE APPLICATION WIDTH
+================================= */
+
+@media (max-width: 1024px) {
+  main.min-h-dvh > div {
+    width: 85%;
+  }
+}
+
+@media (max-width: 768px) {
+  main.min-h-dvh > div {
+    width: 94%;
+  }
+}
+
+@media (max-width: 480px) {
+  main.min-h-dvh > div {
+    width: 100%;
   }
 }

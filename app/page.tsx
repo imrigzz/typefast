@@ -1,7 +1,14 @@
 
 "use client";
-
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import Link from "next/link";
 
 const WORDS = [
   "the", "quick", "brown", "fox", "jumps", "over", "lazy", "dog",
@@ -166,6 +173,13 @@ export default function Home() {
     }
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, []);
   
   useEffect(() => {
     try {
@@ -275,6 +289,41 @@ export default function Home() {
   }, [reset]);
 
   
+
+  useLayoutEffect(() => {
+    const viewport = wordsViewportRef.current;
+    const cursor = cursorRef.current;
+
+    if (!viewport || !cursor) return;
+
+    const currentChar = viewport.querySelector<HTMLElement>(
+      `[data-char-index="${typed.length}"]`
+    );
+
+    const previousChar = viewport.querySelector<HTMLElement>(
+      `[data-char-index="${typed.length - 1}"]`
+    );
+
+    const anchor = currentChar || previousChar;
+
+    if (!anchor) return;
+
+    const viewportRect = viewport.getBoundingClientRect();
+    const charRect = anchor.getBoundingClientRect();
+
+    const left = currentChar
+      ? charRect.left - viewportRect.left + viewport.scrollLeft
+      : charRect.right - viewportRect.left + viewport.scrollLeft;
+
+    const top =
+      charRect.top - viewportRect.top + viewport.scrollTop;
+
+    cursor.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    cursor.style.height = `${charRect.height}px`;
+  }, [typed, target]);
+
+
+
   useEffect(() => {
     if (!finished || !username || savedRunRef.current) return;
 
@@ -345,14 +394,14 @@ export default function Home() {
   const currentWordIndex = typed.split(" ").length - 1;
 
   return (
-    <main className="min-h-screen px-5 md:px-8">
-      <div className="mx-auto max-w-3xl">
+  <main className="min-h-dvh w-full px-5 md:px-8">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[2200px] flex-col">
 
         {/* NAVIGATION */}
         <header className="flex h-24 items-center justify-between">
           <a href="/" className="flex items-center gap-2">
             <span className="text-3xl font-bold tracking-tight text-accent">
-              type<span className="text-text">.</span>
+              type<span className="text-text">Fast</span>
             </span>
             <span className="hidden text-xs text-muted sm:block">
               the typing test
@@ -361,13 +410,13 @@ export default function Home() {
 
 
           <nav className="flex items-center gap-5 text-muted">
-            <button
-              onClick={() => setShowLeaderboard(!showLeaderboard)}
+            <Link
+              href="/leaderboard"
               title="Leaderboard"
               className="hover:text-accent"
             >
               <span className="text-lg">♛</span>
-            </button>
+            </Link>
 
             <button
               onClick={() => setShowLeaderboard(false)}
@@ -503,43 +552,46 @@ export default function Home() {
           </div>
         </section>
 
-        {/* TYPING AREA */}
-        <section
-          className="typing-container relative"
-          onClick={() => {
-            if (username && !finished) {
-              inputRef.current?.focus();
-            }
-          }}
+        <div className="flex flex-1 flex-col justify-center py-8"
+             onClick={() => inputRef.current?.focus()}
         >
-          {finished ? (
-            <div className="results">
-              <p className="mb-3 text-sm text-accent">test completed</p>
-              <h2 className="mb-8 text-4xl font-bold text-text">
-                {wpm} <span className="text-xl text-muted">wpm</span>
-              </h2>
 
-              <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-                <Result label="accuracy" value={`${accuracy}%`} />
-                <Result label="raw" value={`${rawWpm}`} />
-                <Result label="characters" value={`${correctChars}/${incorrectChars}`} />
-                <Result label="time" value={`${elapsed}s`} />
+          {/* TYPING AREA */}
+          <section
+            className="typing-container relative"
+            onClick={() => {
+              if (username && !finished) {
+                inputRef.current?.focus();
+              }
+            }}
+          >
+            {finished ? (
+              <div className="results">
+                <p className="mb-3 text-sm text-accent">test completed</p>
+                <h2 className="mb-8 text-4xl font-bold text-text">
+                  {wpm} <span className="text-xl text-muted">wpm</span>
+                </h2>
+
+                <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+                  <Result label="accuracy" value={`${accuracy}%`} />
+                  <Result label="raw" value={`${rawWpm}`} />
+                  <Result label="characters" value={`${correctChars}/${incorrectChars}`} />
+                  <Result label="time" value={`${elapsed}s`} />
+                </div>
+
+                <button onClick={() => reset()} className="restart-main mt-10">
+                  ↻ &nbsp; try again
+                </button>
               </div>
-
-              <button onClick={() => reset()} className="restart-main mt-10">
-                ↻ &nbsp; try again
-              </button>
-            </div>
-          ) : (
-            <>
-              <div
-                ref={wordsViewportRef}
-                className="typing-viewport"
-              >
+            ) : (
+              <>
+                <div
+                  ref={wordsViewportRef}
+                  className="typing-viewport"
+                >
                 <div className="typing-words">
                   {target.split("").map((char, index) => {
                     const typedChar = typed[index];
-                    const isCursor = index === typed.length;
 
                     let color = "word-untyped";
 
@@ -549,41 +601,49 @@ export default function Home() {
                           ? "word-correct"
                           : "word-error";
                     }
+
                     return (
                       <span
                         key={index}
-                        ref={isCursor ? cursorRef : null}
-                        className={`${color} ${isCursor ? "word-cursor blinking-cursor" : ""}`}
+                        data-char-index={index}
+                        className={color}
                       >
                         {char}
                       </span>
                     );
                   })}
                 </div>
-              </div>
 
-              <textarea
-                ref={inputRef}
-                value={typed}
-                onChange={(event) => handleTyping(event.target.value)}
-                className="typing-capture"
-                disabled={finished || !username}
-                autoFocus
-                spellCheck={false}
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="off"
-                aria-label="Typing test input"
-              />
-
-              {!started && typed.length === 0 && (
-                <div className="start-hint">
-                  click here or start typing
+                <span
+                  ref={cursorRef}
+                  className="typing-cursor blinking-cursor"
+                />
                 </div>
-              )}
-            </>
-          )}
-        </section>
+
+                <textarea
+                  ref={inputRef}
+                  value={typed}
+                  onChange={(event) => handleTyping(event.target.value)}
+                  className="typing-capture"
+                  disabled={finished || !username}
+                  autoFocus
+                  spellCheck={false}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  aria-label="Typing test input"
+                />
+
+                {!started && typed.length === 0 && (
+                  <div className="start-hint">
+                    click here or start typing
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+
+        </div>
 
         {/* PROGRESS */}
         <div className="mt-7 h-1 overflow-hidden rounded-full bg-panel">
@@ -599,127 +659,6 @@ export default function Home() {
           <span><kbd>esc</kbd> restart test</span>
           <span>raw wpm: {rawWpm}</span>
         </div>
-
-        
-        {showLeaderboard ? (
-          <section className="mt-10">
-            <div className="mb-7 flex items-center justify-between">
-              <div>
-                <p className="text-xs text-accent">type. / rankings</p>
-                <h2 className="mt-2 text-2xl font-bold text-text">
-                  Leaderboard
-                </h2>
-              </div>
-
-              <button
-                onClick={() => setShowLeaderboard(false)}
-                className="setting"
-              >
-                close ×
-              </button>
-            </div>
-
-            <div className="overflow-x-auto rounded-lg bg-panel">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-border text-muted">
-                  <tr>
-                    <th className="p-4">rank</th>
-                    <th className="p-4">username</th>
-                    <th className="p-4">best wpm</th>
-                    <th className="p-4">accuracy</th>
-                    <th className="p-4">tests</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {leaderboard.map((entry, index) => (
-                    <tr
-                      key={entry.username}
-                      className="border-b border-border last:border-0"
-                    >
-                      <td className="p-4 text-accent">
-                        #{index + 1}
-                      </td>
-
-                      <td className={
-                        entry.username === username
-                          ? "p-4 text-accent"
-                          : "p-4 text-text"
-                      }>
-                        {entry.username}
-                        {entry.username === username && " (you)"}
-                      </td>
-
-                      <td className="p-4 text-accent">
-                        {entry.bestWpm}
-                      </td>
-
-                      <td className="p-4 text-text">
-                        {entry.accuracy}%
-                      </td>
-
-                      <td className="p-4 text-muted">
-                        {entry.tests}
-                      </td>
-                    </tr>
-                  ))}
-
-                  {leaderboard.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="p-8 text-center text-muted">
-                        No scores yet. Complete a typing test!
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ) : (
-          <section className="mt-10">
-            <div className="mb-6">
-              <p className="text-xs text-accent">type. / your profile</p>
-              <h2 className="mt-2 text-2xl font-bold text-text">
-                {username ? `${username}'s statistics` : "Your statistics"}
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Result label="tests completed" value={`${personalStats.tests}`} />
-
-              <Result
-                label="best wpm"
-                value={`${personalStats.bestWpm}`}
-              />
-
-              <Result
-                label="average wpm"
-                value={
-                  personalStats.tests
-                    ? `${Math.round(personalStats.totalWpm / personalStats.tests)}`
-                    : "0"
-                }
-              />
-
-              <Result
-                label="average accuracy"
-                value={
-                  personalStats.tests
-                    ? `${Math.round(personalStats.totalAccuracy / personalStats.tests)}%`
-                    : "0%"
-                }
-              />
-            </div>
-
-            <button
-              onClick={() => setShowLeaderboard(true)}
-              className="restart-main mt-6"
-            >
-              ♛ &nbsp; view leaderboard
-            </button>
-          </section>
-        )}
-
 
         {/* FOOTER */}
         <footer className="mt-24 flex flex-wrap justify-between gap-4 border-t border-border py-7 text-xs text-muted">

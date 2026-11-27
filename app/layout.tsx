@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "type. — Typing Speed Test",
+  title: "typeFast — Typing Speed Test",
   description:
     "A minimal typing speed test. Improve your typing speed, accuracy, and consistency.",
 };
