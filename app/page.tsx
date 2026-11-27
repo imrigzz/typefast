@@ -23,7 +23,52 @@ const WORDS = [
   "important", "language", "computer", "machine", "freedom",
   "power", "energy", "keyboard", "screen", "window", "process",
   "while", "return", "const", "value", "array", "object", "class",
-  "world", "human", "people", "every", "always", "never", "still",
+  "world", "human", "people", "every", "always", "never", "still", 
+  // Common words
+  "the", "quick", "brown", "fox", "jumps", "over", "lazy", "dog",
+  "time", "work", "life", "world", "people", "place", "thing",
+  "good", "great", "small", "large", "right", "wrong", "think",
+  "know", "make", "take", "give", "find", "look", "feel", "keep",
+
+  // Everyday vocabulary
+  "about", "after", "again", "always", "another", "around",
+  "before", "better", "change", "choose", "common", "different",
+  "enough", "family", "follow", "friend", "future", "happen",
+  "important", "learn", "moment", "morning", "number", "people",
+  "problem", "question", "reason", "remember", "simple", "together",
+  "understand", "usually", "without", "something", "experience",
+
+  // Intermediate words
+  "ability", "balance", "benefit", "challenge", "decision",
+  "discover", "effort", "energy", "example", "freedom",
+  "improve", "knowledge", "language", "management", "natural",
+  "opportunity", "performance", "practice", "progress",
+  "purpose", "quality", "realistic", "solution", "success",
+  "technology", "valuable", "creative", "effective",
+
+  // Advanced words
+  "absolutely", "achievement", "architecture", "atmosphere",
+  "communication", "concentration", "consequence",
+  "consideration", "development", "environment",
+  "extraordinary", "fundamental", "implementation",
+  "infrastructure", "intelligence", "interpretation",
+  "organization", "responsibility", "sophisticated",
+  "transformation", "understanding", "unfortunately",
+
+  // Technology and programming
+  "javascript", "typescript", "python", "react", "nextjs",
+  "function", "variable", "component", "database", "frontend",
+  "backend", "software", "hardware", "developer", "application",
+  "algorithm", "interface", "framework", "programming",
+  "debugging", "deployment", "repository", "server", "browser",
+
+  // Descriptive and interesting words
+  "adventure", "beautiful", "brilliant", "curiosity", "delight",
+  "determination", "enthusiasm", "fantastic", "imagination",
+  "incredible", "inspiration", "journey", "mystery", "peaceful",
+  "possibility", "remarkable", "wonderful", "ambitious",
+  "confident", "creative", "efficient", "magnificent"
+  
 ];
 
 type Mode = "time" | "words";
