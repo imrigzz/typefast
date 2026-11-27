@@ -79,6 +79,11 @@ export default function Home() {
   const [profileReady, setProfileReady] = useState(false);
 
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [achievedRank, setAchievedRank] = useState<number | null>(null);
+  const [rankLoading, setRankLoading] = useState(false);
+
+  const [shake, setShake] = useState(false);
+  const shakeTimeoutRef = useRef<number | null>(null);
 
   const [personalStats, setPersonalStats] = useState<PersonalStats>({
     tests: 0,
@@ -144,6 +149,8 @@ export default function Home() {
       setStarted(false);
       setFinished(false);
       setTestStart(null);
+      setAchievedRank(null);
+      setRankLoading(false);
       savedRunRef.current = false;
 
       requestAnimationFrame(() => inputRef.current?.focus());
@@ -160,6 +167,29 @@ export default function Home() {
     if (finished) return;
 
     const clean = value.replace(/[\n\r]/g, "").slice(0, target.length);
+
+    // Detect newly typed incorrect characters
+    const hasMistake =
+      clean.length > typed.length &&
+      clean
+        .slice(typed.length)
+        .split("")
+        .some(
+          (char, index) =>
+            char !== target[typed.length + index]
+        );
+
+    if (hasMistake) {
+      setShake(true);
+
+      if (shakeTimeoutRef.current !== null) {
+        window.clearTimeout(shakeTimeoutRef.current);
+      }
+
+      shakeTimeoutRef.current = window.setTimeout(() => {
+        setShake(false);
+      }, 180);
+    }
 
     if (!started && clean.length > 0) {
       setStarted(true);
@@ -323,7 +353,6 @@ export default function Home() {
   }, [typed, target]);
 
 
-
   useEffect(() => {
     if (!finished || !username || savedRunRef.current) return;
 
@@ -358,6 +387,13 @@ export default function Home() {
 
     setPersonalStats(nextStats);
 
+    // Save personal stats
+    localStorage.setItem(STATS_KEY, JSON.stringify(nextStats));
+
+    // Start leaderboard rank calculation
+    setRankLoading(true);
+    setAchievedRank(null);
+
     fetch("/api/leaderboard", {
       method: "POST",
       headers: {
@@ -374,9 +410,16 @@ export default function Home() {
         return res.json();
       })
       .then((data) => {
-        setLeaderboard(data);
+        setLeaderboard(data.leaderboard);
+        setAchievedRank(data.rank);
       })
-      .catch(console.error);
+      .catch((error) => {
+        console.error(error);
+      })
+      .finally(() => {
+        setRankLoading(false);
+      });
+
   }, [
     finished,
     username,
@@ -394,7 +437,11 @@ export default function Home() {
   const currentWordIndex = typed.split(" ").length - 1;
 
   return (
-  <main className="min-h-dvh w-full px-5 md:px-8">
+  <main
+    className={`min-h-dvh w-full px-5 md:px-8 ${
+      shake ? "screen-shake" : ""
+    }`}
+  >
     <div className="mx-auto flex min-h-dvh w-full max-w-[2200px] flex-col">
 
         {/* NAVIGATION */}
@@ -471,86 +518,89 @@ export default function Home() {
         )}
 
         {/* SETTINGS + LIVE STATS */}
-        <section className="mb-10 flex flex-wrap items-center justify-between gap-5 rounded-lg bg-panel px-5 py-3">
+        {!finished && (
+          <section className="mb-10 flex flex-wrap items-center justify-between gap-5 rounded-lg bg-panel px-5 py-3">
 
-          {/* LEFT: SETTINGS */}
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
+            {/* LEFT: SETTINGS */}
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
 
-            <div className="flex items-center gap-3">
-              <span className="text-muted">mode</span>
-
-              <button
-                onClick={() => reset("time")}
-                className={mode === "time" ? "active-setting" : "setting"}
-              >
-                time
-              </button>
-
-              <button
-                onClick={() => reset("words")}
-                className={mode === "words" ? "active-setting" : "setting"}
-              >
-                words
-              </button>
-            </div>
-
-            <span className="hidden text-muted sm:inline">|</span>
-
-            {mode === "time" ? (
               <div className="flex items-center gap-3">
-                <span className="text-muted">duration</span>
+                <span className="text-muted">mode</span>
 
-                {([15, 30, 60, 120] as Duration[]).map((value) => (
-                  <button
-                    key={value}
-                    onClick={() => reset("time", value)}
-                    className={duration === value ? "active-setting" : "setting"}
-                  >
-                    {value}
-                  </button>
-                ))}
+                <button
+                  onClick={() => reset("time")}
+                  className={mode === "time" ? "active-setting" : "setting"}
+                >
+                  time
+                </button>
+
+                <button
+                  onClick={() => reset("words")}
+                  className={mode === "words" ? "active-setting" : "setting"}
+                >
+                  words
+                </button>
               </div>
-            ) : (
-              <div className="flex items-center gap-3">
-                <span className="text-muted">count</span>
 
-                {([10, 25, 50, 100] as WordCount[]).map((value) => (
-                  <button
-                    key={value}
-                    onClick={() => reset("words", duration, value)}
-                    className={wordCount === value ? "active-setting" : "setting"}
-                  >
-                    {value}
-                  </button>
-                ))}
+              <span className="hidden text-muted sm:inline">|</span>
+
+              {mode === "time" ? (
+                <div className="flex items-center gap-3">
+                  <span className="text-muted">duration</span>
+
+                  {([15, 30, 60, 120] as Duration[]).map((value) => (
+                    <button
+                      key={value}
+                      onClick={() => reset("time", value)}
+                      className={duration === value ? "active-setting" : "setting"}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <span className="text-muted">count</span>
+
+                  {([10, 25, 50, 100] as WordCount[]).map((value) => (
+                    <button
+                      key={value}
+                      onClick={() => reset("words", duration, value)}
+                      className={wordCount === value ? "active-setting" : "setting"}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* RIGHT: LIVE STATS */}
+            <div className="flex items-center gap-5 sm:gap-7">
+
+              <div className="text-right">
+                <p className="stat-label">wpm</p>
+                <p className="toolbar-stat">{wpm}</p>
               </div>
-            )}
-          </div>
 
-          {/* RIGHT: LIVE STATS */}
-          <div className="flex items-center gap-5 sm:gap-7">
+              <div className="text-right">
+                <p className="stat-label">accuracy</p>
+                <p className="toolbar-stat">{accuracy}%</p>
+              </div>
 
-            <div className="text-right">
-              <p className="stat-label">wpm</p>
-              <p className="toolbar-stat">{wpm}</p>
+              <div className="text-right">
+                <p className="stat-label">
+                  {mode === "time" ? "time left" : "elapsed"}
+                </p>
+                <p className="toolbar-stat">
+                  {mode === "time" ? timeLeft : elapsed}s
+                </p>
+              </div>
+
             </div>
+          </section>
+        )}
 
-            <div className="text-right">
-              <p className="stat-label">accuracy</p>
-              <p className="toolbar-stat">{accuracy}%</p>
-            </div>
-
-            <div className="text-right">
-              <p className="stat-label">
-                {mode === "time" ? "time left" : "elapsed"}
-              </p>
-              <p className="toolbar-stat">
-                {mode === "time" ? timeLeft : elapsed}s
-              </p>
-            </div>
-
-          </div>
-        </section>
 
         <div className="flex flex-1 flex-col justify-center py-8"
              onClick={() => inputRef.current?.focus()}
@@ -565,24 +615,96 @@ export default function Home() {
               }
             }}
           >
-            {finished ? (
-              <div className="results">
-                <p className="mb-3 text-sm text-accent">test completed</p>
-                <h2 className="mb-8 text-4xl font-bold text-text">
-                  {wpm} <span className="text-xl text-muted">wpm</span>
-                </h2>
 
-                <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-                  <Result label="accuracy" value={`${accuracy}%`} />
-                  <Result label="raw" value={`${rawWpm}`} />
-                  <Result label="characters" value={`${correctChars}/${incorrectChars}`} />
-                  <Result label="time" value={`${elapsed}s`} />
+
+          {finished ? (
+            <div className="results results-split">
+
+              {/* LEFT: WPM */}
+              <div className="result-left">
+                <p className="result-label">your speed</p>
+
+                <div className="result-wpm">
+                  {wpm}
+                  <span>wpm</span>
+                </div>
+              </div>
+
+              {/* RIGHT: RANK + TEST STATISTICS */}
+              <div className="result-right">
+
+                {/* TOP: GLOBAL RANK */}
+                <div className="result-rank-section">
+                  <p className="result-label">global rank</p>
+
+                  {rankLoading ? (
+                    <strong className="result-rank-value">...</strong>
+                  ) : achievedRank !== null ? (
+                    <strong className="result-rank-value">
+                      #{achievedRank}
+                    </strong>
+                  ) : (
+                    <strong className="result-rank-value">--</strong>
+                  )}
+
+                  <span className="result-rank-caption">
+                    {rankLoading ? "calculating rank..." : "worldwide"}
+                  </span>
                 </div>
 
-                <button onClick={() => reset()} className="restart-main mt-10">
+                {/* BOTTOM: CURRENT TEST STATISTICS */}
+                <div className="result-test-section">
+
+                  <p className="result-label">test details</p>
+
+                  <div className="result-statistics">
+
+                    <div className="result-stat-item">
+                      <span>accuracy</span>
+                      <strong>{accuracy}%</strong>
+                    </div>
+
+                    <div className="result-stat-item">
+                      <span>raw</span>
+                      <strong>{rawWpm}</strong>
+                    </div>
+
+                    <div className="result-stat-item">
+                      <span>characters</span>
+                      <strong>{correctChars}/{incorrectChars}</strong>
+                    </div>
+
+                    <div className="result-stat-item">
+                      <span>time</span>
+                      <strong>{elapsed}s</strong>
+                    </div>
+
+                  </div>
+                </div>
+
+              </div>
+
+              {/* ACTIONS */}
+              <div className="result-actions">
+
+                <button
+                  onClick={() => reset()}
+                  className="result-retry-button"
+                >
                   ↻ &nbsp; try again
                 </button>
+
+                <Link
+                  href="/leaderboard"
+                  className="result-leaderboard-button"
+                >
+                  view leaderboard →
+                </Link>
+
               </div>
+
+            </div>
+
             ) : (
               <>
                 <div
@@ -644,14 +766,19 @@ export default function Home() {
           </section>
 
         </div>
+        {!finished && (
+          <>
+            {/* PROGRESS */}
+            <div className="mt-7 h-1 overflow-hidden rounded-full bg-panel">
+              <div
+                className="h-full bg-accent transition-all duration-150"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
 
-        {/* PROGRESS */}
-        <div className="mt-7 h-1 overflow-hidden rounded-full bg-panel">
-          <div
-            className="h-full bg-accent transition-all duration-150"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+
+          </>
+        )}
 
         {/* KEYBOARD SHORTCUTS */}
         <div className="mt-12 flex flex-wrap justify-center gap-6 text-xs text-muted">

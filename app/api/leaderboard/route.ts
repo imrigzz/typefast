@@ -27,7 +27,7 @@ async function readLeaderboard(): Promise<LeaderboardEntry[]> {
 export async function GET() {
   const leaderboard = await readLeaderboard();
 
-  return NextResponse.json(leaderboard);
+  return NextResponse.json(leaderboard.slice(0, 100));
 }
 
 export async function POST(request: Request) {
@@ -54,6 +54,7 @@ export async function POST(request: Request) {
       );
     }
 
+    // Read all leaderboard entries
     const leaderboard = await readLeaderboard();
 
     const existing = leaderboard.find(
@@ -71,24 +72,41 @@ export async function POST(request: Request) {
       tests: (existing?.tests || 0) + 1,
     };
 
+    // Update the user's entry
     const nextLeaderboard = leaderboard.filter(
       (entry) =>
         entry.username.toLowerCase() !== username.toLowerCase()
     );
 
     nextLeaderboard.push(updated);
-    nextLeaderboard.sort((a, b) => b.bestWpm - a.bestWpm);
 
-    const ranked = nextLeaderboard.slice(0, 100);
+    // Sort all users by best WPM
+    nextLeaderboard.sort(
+      (a, b) => b.bestWpm - a.bestWpm
+    );
 
+    // Calculate actual rank before limiting displayed entries
+    const rank =
+      nextLeaderboard.findIndex(
+        (entry) =>
+          entry.username.toLowerCase() === username.toLowerCase()
+      ) + 1;
+
+    // Save all entries, not just the top 100
     await fs.mkdir(DATA_DIR, { recursive: true });
+
     await fs.writeFile(
       FILE_PATH,
-      JSON.stringify(ranked, null, 2),
+      JSON.stringify(nextLeaderboard, null, 2),
       "utf-8"
     );
 
-    return NextResponse.json(ranked);
+    return NextResponse.json({
+      rank,
+      entry: updated,
+      leaderboard: nextLeaderboard.slice(0, 100),
+    });
+
   } catch {
     return NextResponse.json(
       { error: "Could not save leaderboard" },
