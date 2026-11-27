@@ -1,0 +1,38 @@
+[
+  {
+    "username": "Alex",
+    "bestWpm": 95,
+    "accuracy": 98,
+    "tests": 12
+  },
+  {
+    "username": "John",
+    "bestWpm": 82,
+    "accuracy": 96,
+    "tests": 8
+  },
+  {
+    "username": "Sam",
+    "bestWpm": 65,
+    "accuracy": 94,
+    "tests": 4
+  },
+  {
+    "username": "farewellgod",
+    "bestWpm": 47,
+    "accuracy": 97,
+    "tests": 1
+  },
+  {
+    "username": "rigzin",
+    "bestWpm": 41,
+    "accuracy": 93,
+    "tests": 3
+  },
+  {
+    "username": "gurpreet",
+    "bestWpm": 36,
+    "accuracy": 88,
+    "tests": 1
+  }
+]
