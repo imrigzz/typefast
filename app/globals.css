@@ -2,9 +2,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
-/* =================================
+/* =========================================
    THEME
-================================= */
+========================================= */
 
 @theme {
   --color-background: #323437;
@@ -15,9 +15,9 @@
   --color-border: #414347;
 }
 
-/* =================================
-   GLOBAL
-================================= */
+/* =========================================
+   GLOBAL RESET
+========================================= */
 
 * {
   box-sizing: border-box;
@@ -34,11 +34,14 @@ html {
 body {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
+  overflow-x: hidden;
+
   background: var(--color-background);
   color: var(--color-text);
   font-family: "Roboto Mono", monospace;
-  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -51,18 +54,25 @@ button {
   cursor: pointer;
   transition:
     color 150ms ease,
-    background 150ms ease,
+    background-color 150ms ease,
     border-color 150ms ease;
 }
 
-button:focus-visible {
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
-/* =================================
+::selection {
+  background: var(--color-accent);
+  color: var(--color-background);
+}
+
+/* =========================================
    MAIN APPLICATION LAYOUT
-================================= */
+========================================= */
 
 main.min-h-dvh {
   width: 100%;
@@ -71,21 +81,26 @@ main.min-h-dvh {
 }
 
 main.min-h-dvh > div {
+  display: flex;
+  flex-direction: column;
+
   width: 55%;
   max-width: none;
   min-width: 0;
   min-height: 100dvh;
+
   margin-inline: auto;
 }
 
-/* =================================
+/* =========================================
    NAVIGATION
-================================= */
+========================================= */
 
 header {
   width: 100%;
-  min-height: clamp(65px, 6vw, 100px);
   height: auto;
+  min-height: clamp(65px, 6vw, 100px);
+  flex-shrink: 0;
   gap: 16px;
 }
 
@@ -99,28 +114,45 @@ header nav button {
   font-size: clamp(12px, 0.85vw, 17px);
 }
 
-/* =================================
-   SETTINGS PANEL
-================================= */
-
-section.mb-10 {
-  margin-bottom: clamp(20px, 2.5vw, 42px);
+header a {
+  text-decoration: none;
 }
+
+/* =========================================
+   USERNAME / PROFILE PANEL
+========================================= */
 
 .bg-panel {
   background: var(--color-panel);
+}
+
+.bg-panel.rounded-lg {
+  border-radius: 8px;
+}
+
+.bg-panel input {
+  min-width: 0;
+  border: 1px solid transparent;
+}
+
+.bg-panel input:focus {
+  border-color: var(--color-accent);
+}
+
+/* =========================================
+   SETTINGS PANEL
+========================================= */
+
+section.mb-10 {
+  margin-bottom: clamp(20px, 2.5vw, 42px);
 }
 
 .bg-panel.px-5.py-3 {
   padding:
     clamp(12px, 1.2vw, 22px)
     clamp(14px, 1.8vw, 32px);
-  border-radius: 8px;
-}
 
-.bg-panel .flex.items-center.gap-3,
-.bg-panel .flex.items-center.gap-5 {
-  gap: clamp(8px, 1vw, 20px);
+  border-radius: 8px;
 }
 
 .bg-panel button {
@@ -139,14 +171,15 @@ section.mb-10 {
   color: var(--color-accent);
 }
 
-/* =================================
-   STATISTICS
-================================= */
+/* =========================================
+   LIVE STATISTICS
+========================================= */
 
 .stat-label {
+  margin-bottom: clamp(3px, 0.4vw, 7px);
+
   color: var(--color-muted);
   font-size: clamp(10px, 0.7vw, 15px);
-  margin-bottom: clamp(3px, 0.4vw, 7px);
 }
 
 .stat-number {
@@ -164,57 +197,81 @@ section.mb-10 {
   font-variant-numeric: tabular-nums;
 }
 
-.toolbar-stat + .stat-label {
-  margin-top: 3px;
-}
-
-/* =================================
-   TYPING AREA
-================================= */
+/* =========================================
+   TYPING CONTAINER
+========================================= */
 
 .typing-container {
+  --typing-line-height: clamp(29px, 2.1vw, 50px);
+
+  position: relative;
+
   width: 100%;
   max-width: none;
   min-width: 0;
-  margin-inline: auto;
-
   min-height: 0;
+
+  margin-inline: auto;
   padding-block: clamp(12px, 2vh, 30px);
 
   overflow: visible;
   cursor: text;
-  position: relative;
 }
+
+/* =========================================
+   TYPING VIEWPORT
+========================================= */
 
 .typing-viewport {
   position: relative;
+
   width: 100%;
 
-  height: auto;
-  min-height: clamp(90px, 12vh, 190px);
-  max-height: clamp(150px, 25vh, 350px);
+  /* Four complete lines plus vertical padding */
+  height: calc(var(--typing-line-height) * 4 + 16px);
+
+  min-height: 0;
+  max-height: none;
+
+  padding-block: 8px;
 
   overflow-x: hidden;
   overflow-y: auto;
 
-  scroll-behavior: auto;
   box-sizing: border-box;
-  padding-bottom: 8px;
+  scroll-behavior: auto;
+
+  /* Hide scrollbar without disabling scrolling */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+
+.typing-viewport::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* =========================================
+   TYPING WORDS
+========================================= */
 
 .typing-words {
   width: 100%;
+  min-width: 0;
 
   font-size: clamp(15px, 1.15vw, 30px);
-  line-height: clamp(29px, 2.1vw, 50px);
+  line-height: var(--typing-line-height);
   letter-spacing: 0.015em;
 
+  white-space: normal;
   overflow-wrap: anywhere;
   word-break: normal;
-  user-select: none;
 
-  padding-bottom: 4px;
+  user-select: none;
 }
+
+/* Character states */
 
 .word-untyped {
   color: var(--color-muted);
@@ -230,26 +287,59 @@ section.mb-10 {
   text-decoration-color: #ca4754;
 }
 
-.word-cursor {
-  position: relative;
-}
+/* =========================================
+   PERSISTENT TYPING CURSOR
+========================================= */
 
-.word-cursor::before {
-  content: "";
+.typing-cursor {
   position: absolute;
-  left: -2px;
-  top: 2px;
+
+  /* JS calculates the actual cursor position */
+  top: 0;
+  left: 0;
+
   width: 2px;
-  height: 1.3em;
+  height: 1em;
+
   background: var(--color-accent);
   border-radius: 2px;
+
+  pointer-events: none;
+  z-index: 5;
+
+  transform: translate3d(0, 0, 0);
+  transition: transform 60ms ease-out;
+
+  will-change: transform;
 }
 
+/* =========================================
+   CURSOR BLINK
+========================================= */
+
 .blinking-cursor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: var(--color-accent);
   animation: typing-blink 1s ease-in-out infinite;
 }
 
-/* Hidden typing input */
+@keyframes typing-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+/* =========================================
+   HIDDEN TEXTAREA
+========================================= */
 
 .typing-capture {
   position: absolute;
@@ -259,67 +349,65 @@ section.mb-10 {
   width: 100%;
   height: 100%;
 
+  padding: 0;
+
+  opacity: 0;
   resize: none;
-  opacity: 0.001;
+
+  border: none;
+  outline: none;
 
   background: transparent;
   color: transparent;
   caret-color: transparent;
 
-  border: 0;
-  outline: none;
   overflow: hidden;
-  cursor: text;
-  font-size: 20px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  pointer-events: none;
 }
 
-/* Typing hint */
+.typing-capture::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* =========================================
+   START HINT
+========================================= */
 
 .start-hint {
   position: absolute;
-  bottom: 5px;
   right: 0;
+  bottom: 5px;
+
   color: var(--color-muted);
   font-size: clamp(10px, 0.7vw, 14px);
-  pointer-events: none;
-}
-
-/* Persistent JavaScript-positioned cursor */
-
-.typing-cursor {
-  position: absolute;
-  top: 0;
-  left: 0;
-
-  width: 2px;
-  height: 1em;
-
-  background: var(--color-accent);
 
   pointer-events: none;
-  z-index: 5;
-
-  transition: transform 75ms linear;
-  will-change: transform;
+  opacity: 0.8;
 }
 
-/* =================================
+/* =========================================
    RESULTS
-================================= */
+========================================= */
 
 .results {
   width: 100%;
   padding: clamp(20px, 3vw, 45px) 5px;
+
   animation: appear 300ms ease;
 }
 
 .restart-main {
-  border: 1px solid var(--color-muted);
-  border-radius: 6px;
-
   padding:
     clamp(10px, 1vw, 15px)
     clamp(16px, 1.5vw, 26px);
+
+  border: 1px solid var(--color-muted);
+  border-radius: 6px;
 
   color: var(--color-accent);
   font-size: clamp(12px, 0.85vw, 16px);
@@ -330,22 +418,21 @@ section.mb-10 {
   background: #3a3c3e;
 }
 
-/* =================================
-   KEYBOARD & PROGRESS
-================================= */
-
-kbd {
-  color: var(--color-accent);
-  background: var(--color-panel);
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  padding: 3px 6px;
-  font-size: clamp(9px, 0.7vw, 13px);
-}
+/* =========================================
+   PROGRESS BAR
+========================================= */
 
 .mt-7 {
   margin-top: clamp(12px, 1.5vw, 25px);
 }
+
+.mt-7 > div {
+  transition: width 150ms ease;
+}
+
+/* =========================================
+   KEYBOARD SHORTCUTS
+========================================= */
 
 .mt-12 {
   margin-top: clamp(20px, 2.5vw, 42px);
@@ -355,20 +442,46 @@ kbd {
   font-size: clamp(10px, 0.8vw, 14px);
 }
 
-/* =================================
-   PROFILE & LEADERBOARD
-================================= */
+kbd {
+  padding: 3px 6px;
 
-.results .mt-10 {
-  margin-top: clamp(20px, 2.5vw, 38px);
+  color: var(--color-accent);
+  background: var(--color-panel);
+
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+
+  font-size: clamp(9px, 0.7vw, 13px);
 }
+
+/* =========================================
+   FOOTER
+========================================= */
 
 .mt-24 {
   margin-top: clamp(25px, 4vw, 65px);
 }
 
+footer {
+  width: 100%;
+  flex-shrink: 0;
+
+  padding-block: clamp(14px, 1.5vw, 26px);
+
+  border-top: 1px solid var(--color-border);
+
+  color: var(--color-muted);
+  font-size: clamp(10px, 0.75vw, 14px);
+}
+
+/* =========================================
+   LEADERBOARD
+========================================= */
+
 table {
+  width: 100%;
   min-width: 520px;
+  border-collapse: collapse;
 }
 
 th,
@@ -376,38 +489,9 @@ td {
   white-space: nowrap;
 }
 
-/* =================================
-   FOOTER
-================================= */
-
-footer {
-  width: 100%;
-  padding-block: clamp(14px, 1.5vw, 26px);
-  font-size: clamp(10px, 0.75vw, 14px);
-}
-
-/* =================================
-   SELECTION
-================================= */
-
-::selection {
-  background: var(--color-accent);
-  color: var(--color-background);
-}
-
-/* =================================
-   ANIMATIONS
-================================= */
-
-@keyframes typing-blink {
-  0%, 100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0;
-  }
-}
+/* =========================================
+   GENERAL ANIMATION
+========================================= */
 
 @keyframes appear {
   from {
@@ -421,14 +505,17 @@ footer {
   }
 }
 
-/* =================================
-   SMALL MOBILE
-   320px - 480px
-================================= */
+/* =========================================
+   MOBILE: UP TO 480px
+========================================= */
 
 @media (max-width: 480px) {
   main.min-h-dvh {
     padding-inline: 12px;
+  }
+
+  main.min-h-dvh > div {
+    width: 100%;
   }
 
   header {
@@ -443,14 +530,18 @@ footer {
     gap: 12px;
   }
 
+  header nav button {
+    font-size: 11px;
+  }
+
+  section.mb-10 {
+    margin-bottom: 20px;
+  }
+
   .bg-panel.px-5.py-3 {
     padding: 12px;
     gap: 14px;
     align-items: flex-start;
-  }
-
-  .bg-panel .flex.items-center {
-    gap: 9px;
   }
 
   .bg-panel button {
@@ -466,18 +557,21 @@ footer {
   }
 
   .typing-container {
-    min-height: 0;
+    --typing-line-height: 29px;
     padding-block: 12px;
   }
 
   .typing-viewport {
-    min-height: 87px;
-    max-height: 180px;
+    height: calc(29px * 4 + 16px);
   }
 
   .typing-words {
     font-size: 15px;
-    line-height: 29px;
+    letter-spacing: 0.01em;
+  }
+
+  .typing-cursor {
+    width: 2px;
   }
 
   .start-hint {
@@ -485,11 +579,16 @@ footer {
   }
 
   .mt-12 {
+    margin-top: 20px;
     gap: 12px;
   }
 
   .mt-12 span {
     font-size: 9px;
+  }
+
+  .mt-24 {
+    margin-top: 25px;
   }
 
   footer {
@@ -505,38 +604,57 @@ footer {
   }
 }
 
-/* =================================
-   LARGE MOBILE / TABLET
-   481px - 768px
-================================= */
+/* =========================================
+   TABLET: 481px - 768px
+========================================= */
 
 @media (min-width: 481px) and (max-width: 768px) {
-  .bg-panel.px-5.py-3 {
-    gap: 18px;
+  main.min-h-dvh > div {
+    width: 94%;
+  }
+
+  .typing-container {
+    --typing-line-height: 30px;
+  }
+
+  .typing-viewport {
+    height: calc(30px * 4 + 16px);
   }
 
   .typing-words {
     font-size: 17px;
-    line-height: 30px;
+  }
+
+  .bg-panel.px-5.py-3 {
+    gap: 18px;
   }
 }
 
-/* =================================
-   TABLET / SMALL LAPTOP
-   769px - 1024px
-================================= */
+/* =========================================
+   SMALL LAPTOP: 769px - 1024px
+========================================= */
 
 @media (min-width: 769px) and (max-width: 1024px) {
+  main.min-h-dvh > div {
+    width: 85%;
+  }
+
+  .typing-container {
+    --typing-line-height: 32px;
+  }
+
+  .typing-viewport {
+    height: calc(32px * 4 + 16px);
+  }
+
   .typing-words {
     font-size: 18px;
-    line-height: 32px;
   }
 }
 
-/* =================================
-   LARGE LAPTOP
-   1025px - 1440px
-================================= */
+/* =========================================
+   DESKTOP: 1025px - 1440px
+========================================= */
 
 @media (min-width: 1025px) and (max-width: 1440px) {
   .typing-words {
@@ -544,30 +662,47 @@ footer {
   }
 }
 
-/* =================================
-   FULL HD / 2K
-   1441px - 2560px
-================================= */
+/* =========================================
+   FULL HD / 2K: 1441px - 2559px
+========================================= */
 
-@media (min-width: 1441px) {
+@media (min-width: 1441px) and (max-width: 2559px) {
+  .typing-container {
+    --typing-line-height: clamp(40px, 2vw, 48px);
+  }
+
+  .typing-viewport {
+    height: calc(var(--typing-line-height) * 4 + 16px);
+  }
+
   .typing-words {
     font-size: clamp(22px, 1.1vw, 28px);
-    line-height: clamp(40px, 2vw, 48px);
   }
 }
 
-/* =================================
-   4K AND ULTRA-WIDE
-   2561px+
-================================= */
+/* =========================================
+   4K AND ULTRA-WIDE: 2560px+
+========================================= */
 
-@media (min-width: 2561px) {
+@media (min-width: 2560px) {
   main.min-h-dvh {
     padding-inline: clamp(80px, 5vw, 180px);
   }
 
-  .stat-number {
-    font-size: 32px;
+  main.min-h-dvh > div {
+    width: 55%;
+  }
+
+  .typing-container {
+    --typing-line-height: 50px;
+  }
+
+  .typing-viewport {
+    height: 216px;
+  }
+
+  .typing-words {
+    font-size: 30px;
   }
 
   .toolbar-stat {
@@ -575,9 +710,9 @@ footer {
   }
 }
 
-/* =================================
+/* =========================================
    SHORT LAPTOP SCREENS
-================================= */
+========================================= */
 
 @media (min-width: 768px) and (max-height: 750px) {
   header {
@@ -589,12 +724,7 @@ footer {
   }
 
   .typing-container {
-    min-height: 0;
-  }
-
-  .typing-viewport {
-    min-height: 90px;
-    max-height: 180px;
+    padding-block: 10px;
   }
 
   .mt-12 {
@@ -606,42 +736,16 @@ footer {
   }
 }
 
-/* =================================
-   ACCESSIBILITY
-================================= */
+/* =========================================
+   REDUCED MOTION
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
-  .typing-cursor {
-    transition: none;
-  }
-
-  .blinking-cursor::before {
-    animation: none;
-  }
-
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-/* =================================
-   RESPONSIVE APPLICATION WIDTH
-================================= */
-
-@media (max-width: 1024px) {
-  main.min-h-dvh > div {
-    width: 85%;
-  }
-}
-
-@media (max-width: 768px) {
-  main.min-h-dvh > div {
-    width: 94%;
-  }
-}
-
-@media (max-width: 480px) {
-  main.min-h-dvh > div {
-    width: 100%;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
