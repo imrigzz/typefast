@@ -18,6 +18,12 @@
     "tests": 4
   },
   {
+    "username": "rigzin",
+    "bestWpm": 48,
+    "accuracy": 100,
+    "tests": 7
+  },
+  {
     "username": "farewellgod",
     "bestWpm": 47,
     "accuracy": 97,
@@ -30,10 +36,10 @@
     "tests": 43
   },
   {
-    "username": "rigzin",
-    "bestWpm": 41,
-    "accuracy": 93,
-    "tests": 3
+    "username": "mark1",
+    "bestWpm": 42,
+    "accuracy": 88,
+    "tests": 6
   },
   {
     "username": "gurpreet",
@@ -45,6 +51,12 @@
     "username": "asdfas",
     "bestWpm": 32,
     "accuracy": 88,
+    "tests": 3
+  },
+  {
+    "username": "twin1",
+    "bestWpm": 31,
+    "accuracy": 86,
     "tests": 3
   },
   {

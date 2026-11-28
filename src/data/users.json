@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1183a9d3-e13a-4adb-815d-f54dc1af15cc",
+    "username": "mark1",
+    "passwordHash": "$2b$12$6eypW0G91kRyRphPrGpU5ejqlyOpdmsktOaiDZtQhUEo0Xzohoizq",
+    "createdAt": "2026-11-28T05:44:52.056Z"
+  },
+  {
+    "id": "3bb55e53-e889-4203-b382-6a6797581d65",
+    "username": "twin1",
+    "passwordHash": "$2b$12$w25hkokervju1VP0J8Es5uG31WuSqQlyyDBKUS2I2N96k01paU.Hm",
+    "createdAt": "2026-11-28T06:47:32.193Z"
+  }
+]

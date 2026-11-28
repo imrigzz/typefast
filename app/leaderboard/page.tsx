@@ -14,20 +14,44 @@ type LeaderboardEntry = {
 export default function LeaderboardPage() {
   const [leaderboard, setLeaderboard] =
     useState<LeaderboardEntry[]>([]);
+
+  const [currentUsername, setCurrentUsername] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/api/leaderboard")
-      .then((res) => {
-        if (!res.ok) {
+    async function loadData() {
+      try {
+        // Load leaderboard
+        const leaderboardRes = await fetch("/api/leaderboard");
+
+        if (!leaderboardRes.ok) {
           throw new Error("Failed to load leaderboard");
         }
-        return res.json();
-      })
-      .then((data) => setLeaderboard(data))
-      .catch(() => setError("Could not load leaderboard."))
-      .finally(() => setLoading(false));
+
+        const data = await leaderboardRes.json();
+        setLeaderboard(data);
+
+        // Get logged-in user
+        const authRes = await fetch("/api/auth/me");
+
+        if (authRes.ok) {
+          const authData = await authRes.json();
+
+          if (authData.user?.username) {
+            setCurrentUsername(authData.user.username);
+          }
+        }
+
+      } catch {
+        setError("Could not load leaderboard.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadData();
   }, []);
 
   return (
@@ -84,32 +108,61 @@ export default function LeaderboardPage() {
               </thead>
 
               <tbody>
-                {leaderboard.map((entry, index) => (
-                  <tr
-                    key={entry.username}
-                    className="border-b border-border last:border-0"
-                  >
-                    <td className="p-4 text-accent">
-                      #{index + 1}
-                    </td>
+                {leaderboard.map((entry, index) => {
+                  const isCurrentUser =
+                    currentUsername !== "" &&
+                    entry.username.toLowerCase() ===
+                    currentUsername.toLowerCase();
 
-                    <td className="p-4 text-text">
-                      {entry.username}
-                    </td>
+                  return (
+                    <tr
+                      key={entry.username}
+                      className={`border-b border-border last:border-0 transition-colors ${
+                        isCurrentUser
+                          ? "bg-yellow-400/10 border-l-4 border-l-yellow-400"
+                          : ""
+                      }`}
+                    >
+                      <td className={`p-4 ${
+                        isCurrentUser
+                          ? "text-yellow-400 font-bold"
+                          : "text-accent"
+                      }`}>
+                        #{index + 1}
+                      </td>
 
-                    <td className="p-4 font-semibold text-accent">
-                      {entry.bestWpm}
-                    </td>
+                      <td className={`p-4 font-medium ${
+                        isCurrentUser
+                          ? "text-yellow-300"
+                          : "text-text"
+                      }`}>
+                        {entry.username}
 
-                    <td className="p-4 text-text">
-                      {entry.accuracy}%
-                    </td>
+                        {isCurrentUser && (
+                          <span className="ml-2 rounded-md bg-yellow-400/20 px-2 py-1 text-xs font-bold text-yellow-400">
+                            YOU
+                          </span>
+                        )}
+                      </td>
 
-                    <td className="p-4 text-muted">
-                      {entry.tests}
-                    </td>
-                  </tr>
-                ))}
+                      <td className={`p-4 font-semibold ${
+                        isCurrentUser
+                          ? "text-yellow-300"
+                          : "text-accent"
+                      }`}>
+                        {entry.bestWpm}
+                      </td>
+
+                      <td className="p-4 text-text">
+                        {entry.accuracy}%
+                      </td>
+
+                      <td className="p-4 text-muted">
+                        {entry.tests}
+                      </td>
+                    </tr>
+                  );
+                })}
 
                 {leaderboard.length === 0 && (
                   <tr>

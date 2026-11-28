@@ -1,0 +1,8 @@
+[
+  {
+    "id": "unique-user-id",
+    "username": "keyboardmaster",
+    "passwordHash": "$2b$12$...",
+    "createdAt": "2026-11-28T..."
+  }
+]

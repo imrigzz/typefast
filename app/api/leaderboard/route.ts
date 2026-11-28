@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 import { promises as fs } from "fs";
 import path from "path";
 
+import { getSession } from "@/lib/session";
+import { findUserById } from "@/lib/users";
+
 const DATA_DIR = path.join(process.cwd(), "data");
 const FILE_PATH = path.join(DATA_DIR, "leaderboard.json");
 
@@ -32,15 +35,36 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    // 1. Verify login session
+    const userId = await getSession();
+
+    if (!userId) {
+      return NextResponse.json(
+        { error: "Login required to save results" },
+        { status: 401 }
+      );
+    }
+
+    // 2. Verify user exists
+    const user = await findUserById(userId);
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Invalid session" },
+        { status: 401 }
+      );
+    }
+
+    // 3. Read result data
     const body = await request.json();
 
-    const username = String(body.username || "").trim();
+    // Use authenticated username, not client-provided username
+    const username = user.username;
+
     const bestWpm = Number(body.bestWpm);
     const accuracy = Number(body.accuracy);
 
     if (
-      !username ||
-      username.length > 16 ||
       !Number.isFinite(bestWpm) ||
       !Number.isFinite(accuracy) ||
       bestWpm < 0 ||
@@ -54,7 +78,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Read all leaderboard entries
+    // 4. Read leaderboard
     const leaderboard = await readLeaderboard();
 
     const existing = leaderboard.find(
@@ -72,7 +96,7 @@ export async function POST(request: Request) {
       tests: (existing?.tests || 0) + 1,
     };
 
-    // Update the user's entry
+    // 5. Update user entry
     const nextLeaderboard = leaderboard.filter(
       (entry) =>
         entry.username.toLowerCase() !== username.toLowerCase()
@@ -80,19 +104,19 @@ export async function POST(request: Request) {
 
     nextLeaderboard.push(updated);
 
-    // Sort all users by best WPM
+    // 6. Sort by best WPM
     nextLeaderboard.sort(
       (a, b) => b.bestWpm - a.bestWpm
     );
 
-    // Calculate actual rank before limiting displayed entries
+    // 7. Calculate rank
     const rank =
       nextLeaderboard.findIndex(
         (entry) =>
           entry.username.toLowerCase() === username.toLowerCase()
       ) + 1;
 
-    // Save all entries, not just the top 100
+    // 8. Save leaderboard
     await fs.mkdir(DATA_DIR, { recursive: true });
 
     await fs.writeFile(
@@ -107,7 +131,9 @@ export async function POST(request: Request) {
       leaderboard: nextLeaderboard.slice(0, 100),
     });
 
-  } catch {
+  } catch (error) {
+    console.error("Leaderboard error:", error);
+
     return NextResponse.json(
       { error: "Could not save leaderboard" },
       { status: 500 }
