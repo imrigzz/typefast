@@ -4,5 +4,11 @@
     "username": "keyboardmaster",
     "passwordHash": "$2b$12$...",
     "createdAt": "2026-11-28T..."
+  },
+  {
+    "id": "dbda136c-c7f8-4f27-8fe9-26c186afc0a1",
+    "username": "alpha1",
+    "passwordHash": "$2b$12$ewM9CrQ2mvAV93msATGP/.cv99fxRv7lE7G1lazEN5utJg2a3Phve",
+    "createdAt": "2026-11-28T08:15:03.534Z"
   }
 ]
