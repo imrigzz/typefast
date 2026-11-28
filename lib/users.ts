@@ -12,7 +12,7 @@ export type User = {
 
 const USERS_FILE = path.join(
   process.cwd(),
-  "src/data/users.json"
+  "data/users.json"
 );
 
 async function readUsers(): Promise<User[]> {
